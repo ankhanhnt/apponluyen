@@ -119,20 +119,19 @@ h2,h3,b{overflow-wrap:anywhere}code{user-select:all;font-family:ui-monospace,Men
 .md-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:14px}.md-g .card{margin:0;display:flex;flex-direction:column}
 .md-g h3{margin:12px 0 10px;font-size:21px}.md-g .btn{width:100%}
 .md-i{width:46px;height:46px;border-radius:14px;background:#E9EFFA;color:var(--p);display:grid;place-items:center}.md-i .i{width:24px;height:24px}
-.md-l{list-style:none;padding:0;margin:0 0 18px;flex:1;display:grid;gap:9px;font-size:14.5px;line-height:1.45}
-.md-l li{position:relative;padding-left:20px}.md-l li:before{content:'';position:absolute;left:3px;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--wr)}
+.md-d{margin:0 0 18px;flex:1;color:var(--mu);font-size:14.5px;line-height:1.5}
 .btn[disabled]{opacity:.4;cursor:default;box-shadow:none}
 .tmx{position:sticky;top:0;z-index:20;padding:12px 16px;border-color:var(--bd)}.tmx.wr{border-color:var(--wr)}.tmx.bad{border-color:var(--bad)}
 .tmx .tm-e{display:inline-flex;align-items:center;gap:6px;color:var(--p)}.tmx .tm-e .i{width:20px;height:20px}
 .tmx .tm-e b{font-family:'Playfair Display',Georgia,serif;font-size:26px;line-height:1;font-variant-numeric:tabular-nums}.tmx .tm-e small{color:var(--mu);font-size:12.5px}
-.tmx .tm-l{font-size:14px;color:var(--mu)}.tmx .tm-l b{color:var(--tx);font-variant-numeric:tabular-nums}
-.tmx.wr .tm-e,.tmx.wr .tm-l b{color:#8A6B36}.tmx.bad .tm-e,.tmx.bad .tm-l b{color:var(--bad)}
+.tmx.wr .tm-e{color:#8A6B36}.tmx.bad .tm-e{color:var(--bad)}
 .tmx.wr .bar i{background:var(--wr)}.tmx.bad .bar i{background:var(--bad)}
 .op.sel{border-color:var(--p);background:#EEF3FB}
 .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin:12px 0}
 .pl{height:44px;border-radius:12px;border:1.5px solid var(--bd);background:var(--card);color:var(--mu);font:inherit;font-weight:700;cursor:pointer}
 .pl.dn{background:var(--p);border-color:var(--p);color:#fff}.pl.cu{box-shadow:0 0 0 3px rgba(42,92,170,.35);border-color:var(--p2)}
 .pl-lg{gap:16px}.pl-lg i{display:inline-block;width:12px;height:12px;border-radius:4px;border:1.5px solid var(--bd);margin-right:6px;vertical-align:-1px}.pl-lg i.dn{background:var(--p);border-color:var(--p)}
+.tm-o{display:inline-flex;align-items:center;gap:5px;color:var(--p);font-weight:700;font-variant-numeric:tabular-nums}.tm-o .i{width:16px;height:16px}.tm-o b{font-weight:700}
 .tm-r{display:flex;flex-direction:column;gap:6px;align-items:center;margin-top:12px;font-size:14px;color:var(--mu)}.tm-r b{color:var(--p)}
 .rv{padding:14px 0;border-top:1px solid var(--bd)}.rv:first-of-type{border-top:0;padding-top:6px}
 .rv-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.rv-q{font-weight:600;margin-bottom:8px;overflow-wrap:anywhere}
@@ -272,7 +271,7 @@ const KEEP=/\b[A-D]\s*(?:and|&|,|\+|và)\s*[A-D]\b|\b(?:above|none of|all of|bot
 async function startM(redo){if(!S.mcq.filter(inU).length&&!(redo&&S.M))return toast('Unit đã chọn chưa có câu luyện tập');
  try{S.mp=(await kget('app/mp/'+S.user.k))||{}}catch(e){S.mp={}}
  const n=NQ,q=redo&&S.M?fy(S.M.w.filter(mq)):fy(S.mcq.filter(inU)).slice(0,n).map(x=>x.id);
- if(!q.length)return;S.Z=null;S.M={q,i:0,sc:0,a:null,w:[],p:q.map(id=>{const o=mq(id).o,ix=o.map((_,j)=>j);return o.some(t=>KEEP.test(t))?ix:fy(ix)})};render()}
+ if(!q.length)return;S.Z=null;S.M={q,i:0,sc:0,a:null,w:[],t0:Date.now(),p:q.map(id=>{const o=mq(id).o,ix=o.map((_,j)=>j);return o.some(t=>KEEP.test(t))?ix:fy(ix)})};ticker();render()}
 function ansM(j){const M=S.M;if(M.a)return;const m=mq(M.q[M.i]),ok=pmo(M,m)[j]===m.k;M.a={v:j,ok};if(ok)M.sc++;else M.w.push(m.id);
  recM(m.id,ok);saveMp();render()}
 function nextM(){const M=S.M;M.i++;M.a=null;render()}
@@ -295,10 +294,12 @@ function loadT(){const k='ex:'+S.user.k,d=LS.g(k);
  S.M={t:1,qs:d.qs,a:d.a,i:Math.max(0,Math.min(d.qs.length-1,d.i|0)),t0:d.t0,done:false};
  if(Date.now()-d.t0>=TLIM)subT(true);else ticker();return true}
 function ticker(){clearInterval(S.ti);S.ti=setInterval(tickT,1000)}
-function tickT(){const M=S.M;if(!M||!M.t||M.done){clearInterval(S.ti);S.ti=0;return}
- const el=Date.now()-M.t0;if(el>=TLIM){subT(true);return}
- const rm=TLIM-el,g=id=>document.getElementById(id),e=g('tmE');
- if(e){e.textContent=fmtT(el);g('tmL').textContent=fmtT(rm);g('tmB').style.width=(el/TLIM*100)+'%';const x=g('tmx');x.classList.toggle('wr',rm<=300000&&rm>60000);x.classList.toggle('bad',rm<=60000)}}
+function tickT(){const M=S.M;if(!M||M.done||M.te){clearInterval(S.ti);S.ti=0;return}
+ const el=Date.now()-M.t0,g=id=>document.getElementById(id);
+ if(!M.t){const o=g('tmO');if(o)o.textContent=fmtT(el);return}
+ if(el>=TLIM){subT(true);return}
+ const rm=TLIM-el,e=g('tmL');
+ if(e){e.textContent=fmtT(rm);g('tmB').style.width=(rm/TLIM*100)+'%';const x=g('tmx');x.classList.toggle('wr',rm<=300000&&rm>60000);x.classList.toggle('bad',rm<=60000)}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickT()});
 function ansT(j){const M=S.M;if(!M||!M.t||M.done)return;M.a[M.i]=j;S.cf=null;saveT();render()}
 function gotoT(i){const M=S.M;if(!M||!M.t||M.done)return;M.i=Math.max(0,Math.min(M.qs.length-1,i));S.cf=null;saveT();render();window.scrollTo(0,0)}
@@ -312,8 +313,8 @@ function subT(auto){const M=S.M;if(!M||!M.t||M.done)return;
  M.r=M.qs.map((q,i)=>M.a[i]<0?2:M.a[i]===q.k?1:0);M.sc=M.r.filter(v=>v===1).length;M.w=M.qs.filter((q,i)=>M.r[i]!==1).map(q=>q.id);
  clearInterval(S.ti);S.ti=0;LS.d('ex:'+S.user.k);recT(M);
  if(auto)toast('Hết giờ, bài thi thử đã được nộp tự động');render();window.scrollTo(0,0)}
-function tmBar(M){const el=Math.min(TLIM,Date.now()-M.t0),rm=TLIM-el,cl=rm<=60000?' bad':rm<=300000?' wr':'';
- return `<div class="card tmx${cl}" id="tmx"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="tm-e">${svg(CLK)}<b id="tmE">${fmtT(el)}</b><small>đã làm</small></span><span class="tm-l">Còn <b id="tmL">${fmtT(rm)}</b></span></div><div class="bar" style="margin-top:8px"><i id="tmB" style="width:${el/TLIM*100}%"></i></div></div>`}
+function tmBar(M){const rm=TLIM-Math.min(TLIM,Date.now()-M.t0),cl=rm<=60000?' bad':rm<=300000?' wr':'';
+ return `<div class="card tmx${cl}" id="tmx"><span class="tm-e">${svg(CLK)}<b id="tmL">${fmtT(rm)}</b><small>còn lại</small></span><div class="bar" style="margin-top:8px"><i id="tmB" style="width:${rm/TLIM*100}%"></i></div></div>`}
 function examV(){const M=S.M,n=M.qs.length,q=M.qs[M.i],a=M.a[M.i],dn=M.a.filter(v=>v>=0).length,un=n-dn,cf=S.cf==='sub';
  const ops=q.o.map((t,j)=>`<button class="op${a===j?' sel':''}" onclick="ansT(${j})"><b style="margin-right:8px">${AB[j]}.</b>${esc(t)}</button>`).join(''),
  pal=M.qs.map((_,i)=>`<button class="pl${M.a[i]>=0?' dn':''}${i===M.i?' cu':''}" onclick="gotoT(${i})" aria-label="Câu ${i+1}">${i+1}</button>`).join('');
@@ -321,21 +322,20 @@ function examV(){const M=S.M,n=M.qs.length,q=M.qs[M.i],a=M.a[M.i],dn=M.a.filter(
  `<div class="card"><b>Danh sách câu</b><div class="pg">${pal}</div><div class="row hint pl-lg"><span><i class="dn"></i>Đã làm</span><span><i></i>Chưa làm</span></div><div style="margin-top:14px">${cf?`<div class="hint" style="margin-bottom:8px;color:var(--bad);font-weight:600">${un?`Còn ${un} câu chưa làm. Sau khi nộp sẽ không sửa được.`:'Sau khi nộp sẽ không sửa được bài.'}</div><div class="row" style="flex-wrap:nowrap"><button class="btn r" style="flex:1" onclick="subT()">Xác nhận nộp bài</button><button class="btn s" style="flex:1" onclick="S.cf=null;render()">Làm tiếp</button></div>`:`<button class="btn g" style="width:100%" onclick="subT()">Nộp bài</button>`}</div></div>`}
 function examR(){const M=S.M,n=M.qs.length,ok=M.sc,un=M.r.filter(v=>v===2).length,bad=n-ok-un,pc=Math.round(ok/n*100),
  rw=M.qs.map((q,i)=>({q,i})).filter(x=>x.q.w),rok=rw.filter(x=>M.r[x.i]===1).length,
- hd=`<div class="card" style="text-align:center"><h2 style="margin:0 0 4px">${ok}/${n} câu đúng</h2><div class="hint">${pc>=80?'Tuyệt vời!':pc>=50?'Khá tốt, ôn thêm nữa nhé!':'Đừng nản, lặp lại là nhớ!'}</div><div class="tm-r"><span>${svg(CLK)} Thời gian làm bài <b>${fmtT(M.te)}</b> / ${fmtT(TLIM)}</span>${M.auto?'<span class="rp-t bad">Hết giờ, hệ thống đã tự nộp bài</span>':''}</div></div>`,
+ hd=`<div class="card" style="text-align:center"><h2 style="margin:0 0 4px">${ok}/${n} câu đúng</h2><div class="hint">${pc>=80?'Tuyệt vời!':pc>=50?'Khá tốt, ôn thêm nữa nhé!':'Đừng nản, lặp lại là nhớ!'}</div><div class="tm-r"><span>${svg(CLK)} Thời gian làm bài <b>${fmtT(M.te)}</b></span>${M.auto?'<span class="rp-t bad">Hết giờ, hệ thống đã tự nộp bài</span>':''}</div></div>`,
  rg=ringCard('Kết quả thi thử',[{v:ok,c:'var(--ok)',l:'Đúng'},{v:bad,c:'var(--bad)',l:'Sai'},{v:un,c:'var(--bd)',l:'Bỏ trống'}],pc+'%','đúng',rw.length?`Trong đó ${rw.length} câu từng làm sai trước đây: đúng ${rok}/${rw.length}`:'Chưa có câu sai trước đó nên bài gồm toàn câu ngẫu nhiên'),
  bl=M.qs.map((q,i)=>({q,i,r:M.r[i]})).filter(x=>x.r!==1),
  rv=bl.length?`<div class="card"><h3 style="margin:0 0 6px;font-size:17px">Xem lại ${bl.length} câu chưa đúng</h3>${bl.map(({q,i,r})=>`<div class="rv"><div class="rv-h"><b>Câu ${i+1}</b>${q.w?'<span class="tag">Câu từng sai</span>':''}<span class="rp-t ${r===2?'wr':'bad'}">${r===2?'Bỏ trống':'Sai'}</span></div><div class="rv-q">${esc(q.q)}</div>${r===0?`<div class="rv-a bad">Bạn chọn: <b>${AB[M.a[i]]}. ${esc(q.o[M.a[i]])}</b></div>`:''}<div class="rv-a ok">Đáp án đúng: <b>${AB[q.k]}. ${esc(q.o[q.k])}</b></div>${q.e?`<small class="hint">${esc(q.e)}</small>`:''}</div>`).join('')}</div>`:`<div class="card" style="text-align:center"><b>Bạn làm đúng toàn bộ các câu!</b></div>`;
  return hd+rg+rv+`<p>${M.w.length?`<button class="btn o" onclick="startM(1)">Làm lại ${M.w.length} câu chưa đúng</button> `:''}<button class="btn" onclick="startT()">Thi thử lần nữa</button> <button class="btn s" onclick="S.M=null;render()">Về trang chọn</button></p>`}
 const mcqBtn=()=>{if(!S.mcq.length)return `<div class="card" style="text-align:center"><b>Chưa có bài luyện tập 📭</b>${S.user.admin?'<div class="hint" style="margin-top:6px">Vào tab Thêm để tải bài lên.</div>':''}</div>`;
- const n=Math.min(NQ,S.mcq.filter(inU).length),k=Math.round(n*XQ);
- return `<div class="md-g"><div class="card"><div class="md-i">${svg('<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>')}</div><h3>Ôn tập</h3><ul class="md-l"><li>${n} câu ngẫu nhiên</li><li>Không giới hạn thời gian</li><li>Biết đúng sai và xem giải thích ngay sau mỗi câu</li></ul><button class="btn g" onclick="startM()">Bắt đầu ôn tập</button></div><div class="card"><div class="md-i">${svg('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 3h6"/>')}</div><h3>Thi thử</h3><ul class="md-l"><li>${n} câu, tối đa ${TLIM/60000} phút, có đồng hồ bấm giờ</li><li>${k} câu lấy từ các câu bạn từng làm sai, còn thiếu thì bổ sung câu ngẫu nhiên</li><li>Hết giờ hệ thống tự nộp bài, xem đáp án sau khi nộp</li></ul><button class="btn" onclick="startT()">Bắt đầu thi thử</button></div></div>`};
+ return `<div class="md-g"><div class="card"><div class="md-i">${svg('<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>')}</div><h3>Ôn tập</h3><p class="md-d">Chấm từng câu, không giới hạn thời gian</p><button class="btn g" onclick="startM()">Bắt đầu ôn tập</button></div><div class="card"><div class="md-i">${svg('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 3h6"/>')}</div><h3>Thi thử · ${TLIM/60000} phút</h3><p class="md-d">Đếm ngược thời gian như thi thật, nộp bài mới có điểm</p><button class="btn" onclick="startT()">Bắt đầu thi thử</button></div></div>`};
 function pracV(){if(S.M)return S.M.t?(S.M.done?examR():examV()):mcqV();return unitBar('q')+mcqBtn()+(S.user.admin?mcqBank():'')}
 function mcqV(){const M=S.M,n=M.q.length;
-if(M.i>=n){const pc=Math.round(M.sc/n*100);return `<div class="card" style="text-align:center"><div style="font-size:54px">${pc>=80?'🏆':pc>=50?'👍':'💪'}</div><h2>${M.sc}/${n} câu đúng</h2><div class="hint">${pc>=80?'Tuyệt vời!':pc>=50?'Khá tốt, ôn thêm nữa nhé!':'Đừng nản, lặp lại là nhớ!'}</div><p>${M.w.length?`<button class="btn o" onclick="startM(1)">Làm lại ${M.w.length} câu sai</button> `:''}<button class="btn s" onclick="S.M=null;render()">Chọn lại Unit</button></p></div>`}
+if(M.i>=n){if(!M.te)M.te=Math.max(1,Date.now()-M.t0);const pc=Math.round(M.sc/n*100);return `<div class="card" style="text-align:center"><div style="font-size:54px">${pc>=80?'🏆':pc>=50?'👍':'💪'}</div><h2>${M.sc}/${n} câu đúng</h2><div class="hint">${pc>=80?'Tuyệt vời!':pc>=50?'Khá tốt, ôn thêm nữa nhé!':'Đừng nản, lặp lại là nhớ!'}</div><div class="tm-r"><span>${svg(CLK)} Thời gian làm bài <b>${fmtT(M.te)}</b></span></div><p>${M.w.length?`<button class="btn o" onclick="startM(1)">Làm lại ${M.w.length} câu sai</button> `:''}<button class="btn s" onclick="S.M=null;render()">Chọn lại Unit</button></p></div>`}
 const m=mq(M.q[M.i]),a=M.a;if(!m){M.i++;return mcqV()}
 const pm=pmo(M,m),cd=pm.indexOf(m.k),ops=pm.map((oi,j)=>`<button class="op ${a?(j===cd?'ok':(a.v===j?'no':'')):''}" ${a?'disabled':''} onclick="ansM(${j})"><b style="margin-right:8px">${AB[j]}.</b>${esc(m.o[oi])}</button>`).join('');
 const fb=a?`<div class="card" style="margin:14px 0 0;border-color:${a.ok?'var(--ok)':'var(--bad)'}"><b>${a.ok?'🎉 Chính xác!':'❌ Chưa đúng'}</b><div>Đáp án đúng: <b>${AB[cd]}. ${esc(m.o[m.k])}</b></div>${m.e?`<small class="hint">💬 ${esc(m.e)}</small>`:''}<p><button class="btn" onclick="nextM()">${M.i+1>=n?'Xem kết quả':'Câu tiếp ➜'}</button></p></div>`:'';
-return `<div class="card"><div class="row" style="justify-content:space-between"><span class="hint">Câu ${M.i+1}/${n}</span><span class="hint">⭐ ${M.sc}</span></div><div class="bar" style="margin:6px 0 14px"><i style="width:${M.i/n*100}%"></i></div><div class="hint">Chọn đáp án đúng:</div><div class="big" style="font-size:clamp(18px,4.4vw,24px)">${esc(m.q)}</div>${ops}${fb}</div>`}
+return `<div class="card"><div class="row" style="justify-content:space-between"><span class="hint">Câu ${M.i+1}/${n}</span><span class="hint tm-o">${svg(CLK)}<b id="tmO">${fmtT(Date.now()-M.t0)}</b></span><span class="hint">⭐ ${M.sc}</span></div><div class="bar" style="margin:6px 0 14px"><i style="width:${M.i/n*100}%"></i></div><div class="hint">Chọn đáp án đúng:</div><div class="big" style="font-size:clamp(18px,4.4vw,24px)">${esc(m.q)}</div>${ops}${fb}</div>`}
 /* --- Admin: đọc, kiểm tra, lưu đề --- */
 function parseMcq(txt){const out=[],ln=String(txt).normalize('NFC').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);let c=null;
  const num=s=>s.replace(/^(?:câu|question|q)?\s*\d+\s*[.):\-]\s*/i,'').trim();
